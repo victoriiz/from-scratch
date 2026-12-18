@@ -1,3 +1,4 @@
+# device selection, optimizer, experiment runner, checkpoint, timing
 import torch
 import torch.nn as nn
 
@@ -63,7 +64,8 @@ def main():
     optimizer = torch.optim.SGD(
         model.parameters(),
         lr=0.01,
-        momentum=0.9
+        momentum=0.9,
+        weight_decay=5e-4   # for pytorch SGD, this adds lambda * theta to the gradient before the momentum calc. and parameter update
     )
 
     EPOCHS = 20

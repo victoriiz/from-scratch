@@ -1,3 +1,4 @@
+# SmallCNN architecture
 import torch
 from torch import nn
 

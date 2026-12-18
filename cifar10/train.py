@@ -1,3 +1,4 @@
+# training and evaluation functions
 import torch
 
 def train_one_epoch(model, loader, loss_fn, optimizer, device):

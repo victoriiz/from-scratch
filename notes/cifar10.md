@@ -1,6 +1,15 @@
 # CIFAR-10 Project Notes
 
 This is a first "starter" deep learning project to get myself reacquatined with basic processes. The task is to classify images (each one consisting of three RGB color channels with a spatial resolution of 32 x 32 pixels) as one of ten classes.
+
+We test the following experiments to familiarize ourselves with basic optimization techniques. The interventions tested and their hypotheses are listed as follows:
+
+Run 001 (Baseline): establish reference performance
+Run 002 (Weight Decay): discouraging large weights improves generalization
+Run 003 (Dropout): reducing reliance on individual activations improves generalization
+Run 004 (Data Augmentation): training on transformed images improves robustness
+Run 005 (Architecture Modification): a smaller classification head reduces unneccesary capacity
+
 ### Run 001 — SmallCNN baseline
 
 **Question:** Can a two-block CNN learn useful features for CIFAR-10 classification?
@@ -40,3 +49,37 @@ The model learns useful representations udring first six epochs. Subsequent trai
 3. Change one meaningful factor at a time 
 4. Measure computational cost alongside accuracy, for example parameter count, training time, memory use, and inference latency.
 5. When application performance is the goal, just compare against established architectures 
+
+### Run 002 - introducing weight decay
+
+### L2 Regularization and Weight Decay
+
+Regularized objective:
+
+$$
+J(\theta) = \mathcal{L}(\theta)
++ \frac{\lambda}{2}\|\theta\|_2^2
+$$
+
+Gradient:
+
+$$
+\nabla J(\theta) =
+\nabla\mathcal{L}(\theta) + \lambda\theta
+$$
+
+Vanilla SGD update:
+
+$$
+\theta_{t+1} = (1-\eta\lambda)\theta_t
+- \eta\nabla\mathcal{L}(\theta_t)
+$$
+
+- Penalizes large parameter magnitudes and can reduce overfitting.
+- Introduces a bias-variance tradeoff.
+- Excessive regularization can cause underfitting.
+- PyTorch SGD supports L2 regularization through `weight_decay`.
+- Optimizer-based weight decay is not included in the reported
+  criterion loss.
+- With adaptive optimizers, L2 regularization and decoupled weight
+  decay are not generally equivalent (see AdamW).
