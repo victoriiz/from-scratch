@@ -3,7 +3,7 @@ from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 
 def make_loaders(data_dir="./data", batch_size=64, seed=0):
-    transform = transform.Compose([
+    transform = transforms.Compose([
         transforms.ToTensor(),
         transforms.Normalize(
             mean=(0.5, 0.5, 0.5),

@@ -18,11 +18,9 @@ This is a first "starter" deep learning project to get myself reacquatined with 
 - Best validation accuracy: [fill in]
 - Training accuracy at the selected epoch: [fill in]
 - Training time: [fill in]
-- Parameter count: [fill in]
+- Parameter count: 545,098
 
 **Interpretation:** 
-
-**Next experiment:** 
 
 ---
 

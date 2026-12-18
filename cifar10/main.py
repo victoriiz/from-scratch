@@ -1,18 +1,45 @@
 import torch
 import torch.nn as nn
-from model import SmallCNN
 
 from cifar10.data import make_loaders
 from cifar10.model import SmallCNN
 from cifar10.train import train_one_epoch, evaluate
 
+from time import perf_counter
+import copy
+
 def get_device():
     """ prioritizes CUDA, then MPS, then falls back to CPU"""
     if torch.cuda.is_available():
         return torch.device("cuda")
-    elif torch.backend.mps.is_available():
+    elif torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
+
+def check(train_loader, device, model, loss_fn):
+    """ inspect model outputs and gradient propagation """
+    # forward pass 
+    images, labels = next(iter(train_loader))
+
+    images = images.to(device)
+    labels = labels.to(device)
+
+    logits = model(images)
+    loss = loss_fn(logits, labels)
+
+    print("input shape:", images.shape)
+    print("label shape:", labels.shape)
+    print("output shape:", logits.shape)
+    print("loss:", loss.item()) # running this gives us a useful reference. expect -log(1/10) = 2.30
+
+    # inspect gradient propagation--specifically, we're looking at the gradient norm to see if there are vanishing or exploding grads
+    model.zero_grad()
+    loss.backward()
+    for name, param in model.named_parameters():
+        if param.grad is not None:
+            print(name, param.grad.norm().item())
+        else:
+            print(name, "No gradient")
 
 def main():
     torch.manual_seed(0)
@@ -26,12 +53,72 @@ def main():
     )
     # we ordinarily move the model ONCE, while transferring each batch as we retrieve it.
     # this (communication and data movement between devices) can become a performance bottleneck
-    model = SmallCNN.to(device)
+    model = SmallCNN().to(device)
     loss_fn = nn.CrossEntropyLoss()
 
     num_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"trainable parameters: {num_params:,}")
 
+    # optimizer: SGD with momentum
+    optimizer = torch.optim.SGD(
+        model.parameters(),
+        lr=0.01,
+        momentum=0.9
+    )
+
+    EPOCHS = 20
+
+    best_val_acc = -float("inf")
+    best_state = None
+    best_epoch = None
+
+    history = {
+        "train_loss": [],
+        "val_loss": [],
+        "train_acc": [],
+        "val_acc": [],
+        "epoch_time": [],
+    }
+
+    for epoch in range(EPOCHS):
+        start = perf_counter()
+
+        train_loss, train_acc = train_one_epoch(
+            model, train_loader, loss_fn, optimizer, device
+        )
+
+        val_loss, val_acc = evaluate(
+            model, val_loader, loss_fn, device
+        )
+
+        elapsed = perf_counter() - start
+
+        history["train_loss"].append(train_loss)
+        history["val_loss"].append(val_loss)
+        history["train_acc"].append(train_acc)
+        history["val_acc"].append(val_acc)
+        history["epoch_time"].append(elapsed)
+
+        if val_acc > best_val_acc:
+            best_val_acc = val_acc
+            best_state = copy.deepcopy(model.state_dict())
+            best_epoch = epoch + 1
+
+        print(
+            f"Epoch {epoch+1:02d}/{EPOCHS} | "
+            f"Train loss: {train_loss:.4f} | "
+            f"Train acc: {train_acc:.2%} | "
+            f"Val loss: {val_loss:.4f} | "
+            f"Val acc: {val_acc:.2%} | "
+            f"Epoch time: {elapsed:.2f}s"
+        )
+
+    model.load_state_dict(best_state)
+
+    print(f"Best epoch: {best_epoch}")
+    print(f"Best validation accuracy: {best_val_acc:.2%}")
+    print(f"Total epoch time: {sum(history['epoch_time']):.2f}s")
+    
 if __name__ == "__main__":
     main()
 
