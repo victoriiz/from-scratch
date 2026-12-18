@@ -1,17 +1,18 @@
 # CIFAR-10 Project Notes
 
+This is a first "starter" deep learning project to get myself reacquatined with basic processes. The task is to classify images (each one consisting of three RGB color channels with a spatial resolution of 32 x 32 pixels) as one of ten classes.
 ### Run 001 — SmallCNN baseline
 
 **Question:** Can a two-block CNN learn useful features for CIFAR-10 classification?
 
 **Setup**
 - Data: 45,000 training / 5,000 validation images; split seed 0
-- Model: two convolution blocks followed by a fully connected classifier
+- Model: two convolution blocks followed by a fully connected classifier (max pooling in between, ReLU activation)
 - Batch size: 64
 - Loss: cross-entropy
 - Optimizer and learning rate: [fill in]
 - Epochs: [fill in]
-- Augmentation: none; fixed normalization only
+- Augmentation: none, fixed normalization only
 
 **Results**
 - Best validation accuracy: [fill in]

@@ -24,4 +24,5 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device):
     return total_loss / total, correct / total
 
 @torch.no_grad()
-def evaluate(model, loader)
+def evaluate(model, loader):
+    pass
