@@ -5,6 +5,7 @@ import torch.nn as nn
 from cifar10.data import make_loaders
 from cifar10.model import SmallCNN
 from cifar10.train import train_one_epoch, evaluate
+from cifar10.utils import save_run
 
 from time import perf_counter
 import copy
@@ -128,9 +129,20 @@ def main():
 
     model.load_state_dict(best_state)
 
-    print(f"Best epoch: {best_epoch}")
-    print(f"Best validation accuracy: {best_val_acc:.2%}")
-    print(f"Total epoch time: {sum(history['epoch_time']):.2f}s")
+    summary = {
+        "best_epoch": best_epoch,
+        "best_val_acc": best_val_acc,
+        "best_val_loss": min(history["val_loss"]),
+        "total_time": sum(history['epoch_time']),
+        "num_params": num_params,
+    }
+
+    save_run(
+        run_name="002_weight_decay",
+        config=config,
+        history=history,
+        summary=summary,
+    )
     
 if __name__ == "__main__":
     main()
