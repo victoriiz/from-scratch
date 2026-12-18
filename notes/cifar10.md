@@ -10,18 +10,19 @@ This is a first "starter" deep learning project to get myself reacquatined with 
 - Model: two convolution blocks followed by a fully connected classifier (max pooling in between, ReLU activation)
 - Batch size: 64
 - Loss: cross-entropy
-- Optimizer and learning rate: [fill in]
-- Epochs: [fill in]
-- Augmentation: none, fixed normalization only
+- Optimizer: SGG, lr = 0.01, momentum=0.9
+- Epochs: 20
+- Augmentation: none
+- Hardware: Apple MPS
 
 **Results**
-- Best validation accuracy: [fill in]
-- Training accuracy at the selected epoch: [fill in]
-- Training time: [fill in]
+- Best validation accuracy: 71.72%
+- Training accuracy at the selected epoch: found at epoch=6, 80.78%
+- Mean epoch time: 4.32s 
 - Parameter count: 545,098
 
 **Interpretation:** 
-
+The model learns useful representations udring first six epochs. Subsequent training reduces empirical risk but does not improve generalization! Increasing validation cross-entropy with relatively constant accuracy suggests increasingly confident errors. There is substantial evidence of overfitting.
 ---
 
 ## Architecture notes

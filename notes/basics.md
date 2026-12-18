@@ -154,3 +154,17 @@ Softmax is unnecessary for argmax because it preserves ordering.
 | Loss decreases slowly | Learning rate, scaling, or optimizer issues |
 | Loss oscillates or diverges | Potentially excessive learning rate |
 | Loss becomes NaN | Numerical instability, invalid inputs, exploding gradients |
+
+### Generalization and Model Confidence
+
+- Empirical risk measures performance on the training dataset.
+- Expected risk measures performance over the underlying distribution,
+  estimated using held-out data.
+- Lower training loss does not guarantee improved generalization.
+- The generalization gap measures the difference between training and
+  held-out performance.
+- Early stopping acts as a form of regularization.
+- Cross-entropy may increase while accuracy remains constant if the model
+  becomes more confident in incorrect predictions.
+- Calibration measures whether predicted probabilities correspond to
+  empirical frequencies of correctness.
