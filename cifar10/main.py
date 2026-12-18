@@ -42,6 +42,17 @@ def check(train_loader, device, model, loss_fn):
         else:
             print(name, "No gradient")
 
+config = {
+    "model": "SmallCNN",
+    "seed": 0,
+    "batch_size": 64,
+    "epochs": 20,
+    "optimizer": "SGD",
+    "lr": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 5e-4,
+}
+
 def main():
     torch.manual_seed(0)
 
@@ -49,8 +60,8 @@ def main():
     print(f"using device: {device}")
 
     train_loader, val_loader, test_loader = make_loaders(
-        batch_size=64,
-        seed=0
+        batch_size=config['batch_size'],
+        seed=config['seed']
     )
     # we ordinarily move the model ONCE, while transferring each batch as we retrieve it.
     # this (communication and data movement between devices) can become a performance bottleneck
@@ -63,12 +74,12 @@ def main():
     # optimizer: SGD with momentum
     optimizer = torch.optim.SGD(
         model.parameters(),
-        lr=0.01,
-        momentum=0.9,
-        weight_decay=5e-4   # for pytorch SGD, this adds lambda * theta to the gradient before the momentum calc. and parameter update
+        lr=config['lr'],
+        momentum=config['momentum'],
+        weight_decay=config['weight_decay']  # for pytorch SGD, this adds lambda * theta to the gradient before the momentum calc. and parameter update
     )
 
-    EPOCHS = 20
+    EPOCHS = config['epochs']
 
     best_val_acc = -float("inf")
     best_state = None

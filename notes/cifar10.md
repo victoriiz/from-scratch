@@ -52,7 +52,26 @@ The model learns useful representations udring first six epochs. Subsequent trai
 
 ### Run 002 - introducing weight decay
 
-### L2 Regularization and Weight Decay
+**Hypothesis:** L2 regularization improves generalization by encouraging smaller parameter magnitudes.
+
+**Setup**
+Same as above, with weight-decay = 0.0005
+
+**Results**
+- Best validation accuracy: 73.00%
+- Training accuracy at the selected epoch: found at epoch = 20, 99.98%
+- Mean epoch time: 4.33s 
+- Parameter count: 545,098
+
+**Interpretation:** 
+Weight decay improved held-out performance but did not prevent the model from overfitting. Increasingly though, this model with weight decay achieved *higher* final training accuracy. 
+
+This could be because regularization changes the optimization trajectory, encouraging smaller weights, but not neccesairly preventing a network with sufficient capacity from fitting all training examples. It also doesn't guarantee that optimization will follow the same path as the unregularized model.
+
+We also notice that the "best epoch" depends on the metric. By minimal validation loss, this was found at epoch 6. But by greatest validation accuracy, this was found at epoch 20.
+---
+
+## L2 Regularization and Weight Decay
 
 Regularized objective:
 
