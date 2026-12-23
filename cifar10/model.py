@@ -3,7 +3,7 @@ import torch
 from torch import nn
 
 class SmallCNN(nn.Module):
-    def __init__(self):
+    def __init__(self, dropout=0.0):
         super().__init__()
 
         self.features = nn.Sequential(
@@ -18,6 +18,7 @@ class SmallCNN(nn.Module):
             nn.Flatten(),
             nn.Linear(64*8*8, 128),
             nn.ReLU(),
+            nn.Dropout(p=dropout),
             nn.Linear(128, 10), # 10 raw class logits per image
         )
 

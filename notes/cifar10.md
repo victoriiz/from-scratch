@@ -102,3 +102,24 @@ $$
   criterion loss.
 - With adaptive optimizers, L2 regularization and decoupled weight
   decay are not generally equivalent (see AdamW).
+
+## Run 003 - Dropout
+
+**Hypothesis:** Introducing dropout in the fully connected classifier may reduce overfitting.
+
+### Setup
+- Dropout probability: 0.3
+- Weight Decay: 0
+- Remaining hyperparams same as Run 001
+
+### Reuslts
+- Peak validation accuracy: ~72.2%
+- Min. validation loss: ~0.845
+- Final training accuracy: ~94%
+
+### Observations
+- dropout slowed training convergence
+- delayed deteriotation in validation loss
+- increasing validation loss despite stable accuracy suggests increasingly confident misclassifications
+
+Also, dropout was only active during training, not during validation, which complicates a direct comparison. Dropout probability has not been tuned.

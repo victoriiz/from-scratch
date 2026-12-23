@@ -18,4 +18,4 @@ def load_run(run_name):
     path = Path("runs") / run_name / "results.json"
 
     with path.open("r") as f:
-        return json.load()
+        return json.load(f)

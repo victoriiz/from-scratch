@@ -44,6 +44,7 @@ def check(train_loader, device, model, loss_fn):
             print(name, "No gradient")
 
 config = {
+    "run_name": "001_baseline",
     "model": "SmallCNN",
     "seed": 0,
     "batch_size": 64,
@@ -51,11 +52,12 @@ config = {
     "optimizer": "SGD",
     "lr": 0.01,
     "momentum": 0.9,
-    "weight_decay": 5e-4,
+    "dropout": 0.0,
+    "weight_decay": 0.0,
 }
 
 def main():
-    torch.manual_seed(0)
+    torch.manual_seed(config["seed"])
 
     device = get_device()
     print(f"using device: {device}")
@@ -66,7 +68,9 @@ def main():
     )
     # we ordinarily move the model ONCE, while transferring each batch as we retrieve it.
     # this (communication and data movement between devices) can become a performance bottleneck
-    model = SmallCNN().to(device)
+    model = SmallCNN(
+        dropout=config["dropout"]
+    ).to(device)
     loss_fn = nn.CrossEntropyLoss()
 
     num_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -132,13 +136,14 @@ def main():
     summary = {
         "best_epoch": best_epoch,
         "best_val_acc": best_val_acc,
-        "best_val_loss": min(history["val_loss"]),
+        "min_val_loss": min(history["val_loss"]),
+        "val_loss_at_best_acc": history["val_loss"][best_epoch-1],
         "total_time": sum(history['epoch_time']),
         "num_params": num_params,
     }
 
     save_run(
-        run_name="002_weight_decay",
+        run_name=config["run_name"],
         config=config,
         history=history,
         summary=summary,
