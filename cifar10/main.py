@@ -5,9 +5,10 @@ import torch.nn as nn
 from cifar10.data import make_loaders
 from cifar10.model import SmallCNN
 from cifar10.train import train_one_epoch, evaluate
-from cifar10.utils import save_run
+from cifar10.utils import save_run, synchronize
 
 from time import perf_counter
+from statistics import median
 import copy
 
 def get_device():
@@ -44,11 +45,11 @@ def check(train_loader, device, model, loss_fn):
             print(name, "No gradient")
 
 config = {
-    "run_name": "001_baseline",
+    "run_name": "004_performance_baseline",
     "model": "SmallCNN",
     "seed": 0,
     "batch_size": 64,
-    "epochs": 20,
+    "epochs": 10,
     "optimizer": "SGD",
     "lr": 0.01,
     "momentum": 0.9,
@@ -99,17 +100,27 @@ def main():
     }
 
     for epoch in range(EPOCHS):
+        synchronize(device)
         start = perf_counter()
 
         train_loss, train_acc = train_one_epoch(
             model, train_loader, loss_fn, optimizer, device
         )
 
+        synchronize(device)
+        train_time = perf_counter() - start
+        start = perf_counter()
+
         val_loss, val_acc = evaluate(
             model, val_loader, loss_fn, device
         )
 
-        elapsed = perf_counter() - start
+        synchronize(device)
+        val_time = perf_counter() - start
+
+        elapsed = train_time + val_time
+        throughput = len(train_loader.dataset) / train_time
+        batch_time_ms = 1000 * train_time / len(train_loader)
 
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
@@ -129,6 +140,13 @@ def main():
             f"Val loss: {val_loss:.4f} | "
             f"Val acc: {val_acc:.2%} | "
             f"Epoch time: {elapsed:.2f}s"
+        )
+
+        print(
+            f"Train time: {train_time:.3f}s | "
+            f"Val time: {val_time:.3f}s | "
+            f"Throughput: {throughput:.1f} images/s | "
+            f"Batch time: {batch_time_ms:.2f} ms"
         )
 
     model.load_state_dict(best_state)

@@ -31,5 +31,6 @@ if __name__ == "__main__":
     compare_runs([
         "001_baseline",
         "002_weight_decay",
-        "003_dropout"
+        "003_dropout",
+        "004_performance_baseline"
     ])

@@ -1,4 +1,5 @@
 import json
+import torch
 from pathlib import Path
 
 def save_run(run_name, config, history, summary):
@@ -19,3 +20,10 @@ def load_run(run_name):
 
     with path.open("r") as f:
         return json.load(f)
+
+def synchronize(device):
+    """ Wait for pending GPU computations to finish """
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    elif device.type == "mps":
+        torch.mps.synchronize()
