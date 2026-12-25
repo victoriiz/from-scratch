@@ -2,6 +2,7 @@
 #include <vector>
 #include <cuda_runtime.h> 
 
+// device code, gpu computation
 __global__ void vectorAdd(
   const float* A,
   const float* B,
