@@ -7,8 +7,8 @@ We test the following experiments to familiarize ourselves with basic optimizati
 Run 001 (Baseline): establish reference performance
 Run 002 (Weight Decay): discouraging large weights improves generalization
 Run 003 (Dropout): reducing reliance on individual activations improves generalization
-Run 004 (Data Augmentation): training on transformed images improves robustness
-Run 005 (Architecture Modification): a smaller classification head reduces unneccesary capacity
+Run 004 (Performance baseline): establish training thoroughout
+Run 005 (GPU metric accumulation): reduce cpu-gpu synchronization
 
 ### Run 001 — SmallCNN baseline
 
@@ -19,7 +19,7 @@ Run 005 (Architecture Modification): a smaller classification head reduces unnec
 - Model: two convolution blocks followed by a fully connected classifier (max pooling in between, ReLU activation)
 - Batch size: 64
 - Loss: cross-entropy
-- Optimizer: SGG, lr = 0.01, momentum=0.9
+- Optimizer: SGD, lr = 0.01, momentum=0.9
 - Epochs: 20
 - Augmentation: none
 - Hardware: Apple MPS

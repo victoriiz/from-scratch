@@ -32,5 +32,6 @@ if __name__ == "__main__":
         "001_baseline",
         "002_weight_decay",
         "003_dropout",
-        "004_performance_baseline"
+        "004_performance_baseline",
+        "005_gpu_accumulation"
     ])

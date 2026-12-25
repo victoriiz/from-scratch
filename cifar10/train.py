@@ -19,12 +19,12 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device):
 
         batch_size = labels.size(0)
         total_loss += loss.detach() * batch_size # we change from loss.item() to loss.detach to prevent unneccesary graph retention while keeping value on graph
-        correct += (logits.argmax(dim=1) == labels).sum().item()
+        correct += (logits.argmax(dim=1) == labels).sum()
         total += batch_size
 
-        avg_loss = total_loss.item() / total
-        accuracy = correct.item() / total
-        
+    avg_loss = total_loss.item() / total
+    accuracy = correct.item() / total
+
     return avg_loss, accuracy
 
 @torch.no_grad()

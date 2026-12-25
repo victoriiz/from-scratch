@@ -45,7 +45,7 @@ def check(train_loader, device, model, loss_fn):
             print(name, "No gradient")
 
 config = {
-    "run_name": "004_performance_baseline",
+    "run_name": "005_gpu_accumulation",
     "model": "SmallCNN",
     "seed": 0,
     "batch_size": 64,
@@ -97,6 +97,10 @@ def main():
         "train_acc": [],
         "val_acc": [],
         "epoch_time": [],
+        "train_time": [],
+        "val_time": [],
+        "thoroughput": [],
+        "batch_time_ms": []
     }
 
     for epoch in range(EPOCHS):
@@ -127,6 +131,10 @@ def main():
         history["train_acc"].append(train_acc)
         history["val_acc"].append(val_acc)
         history["epoch_time"].append(elapsed)
+        history["train_time"].append(train_time)
+        history["val_time"].append(val_time)
+        history["throughput"].append(throughput)
+        history["batch_time_ms"].append(batch_time_ms)
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
@@ -158,6 +166,10 @@ def main():
         "val_loss_at_best_acc": history["val_loss"][best_epoch-1],
         "total_time": sum(history['epoch_time']),
         "num_params": num_params,
+        "median_train_time": median(history["train_time"][1:]),
+        "median_val_time": median(history["val_time"][1:]),
+        "median_throughput": median(history["throughput"][1:]),
+        "median_batch_time_ms": median(history["batch_time_ms"][1:]),
     }
 
     save_run(
