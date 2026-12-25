@@ -123,3 +123,51 @@ $$
 - increasing validation loss despite stable accuracy suggests increasingly confident misclassifications
 
 Also, dropout was only active during training, not during validation, which complicates a direct comparison. Dropout probability has not been tuned.
+
+## Runs 004-005 - GPU performance optimization
+
+**Hypothesis:** Reducing CPU-GPU synchronization during metric accumulation improves training throughput without affecting model performance
+
+### Setup
+- same architecture and hyperparams as Run 001 as per usual
+- 10 epochs instead of 25
+- hardware: apple mps cuz im lazy
+- exclude first epoch from performance summaries to account for warm-up overhead
+
+004: extracts scalar metrics using .item() every batch
+005: accumulates metrics on GPU instead and extracts once per epoch
+
+### Background
+GPU operations execute asynchronously, allowing the CPU to continue submititng work while the GPU performs computations.
+
+Calling '.item()' on a GPU tensor requires its numerical value to become available to the CPU, potentially forcing synchronization and reducing execution overlap.
+
+Instead, we can accumulate metrics directly on the GPU using scalar tensors, then detaching the loss would prevent uneneccesary retention of the computation graph!
+
+### Benchmarking
+
+- use `perf_counter()` to measure elapsed wall-clock time.
+- synchronize GPU operations before and after timed regions
+  to ensure all outstanding computations have completed.
+- measure training and validation time separately.
+- report median performance to reduce sensitivity to outliers.
+
+Throughput:
+
+$$
+\text{Throughput} = \frac{N_{\text{train}}}{T_{\text{train}}}
+$$
+
+Speedup:
+
+$$
+S = \frac{T_{\text{baseline}}}{T_{\text{optimized}}}
+$$
+
+### Limitations
+
+- Performance measurements are hardware-dependent.
+- Apple silicon uses unified memory, so results may differ
+  on discrete GPUs with separate device memory.
+- Benchmarking measures end-to-end training performance,
+  including data loading and preprocessing.
